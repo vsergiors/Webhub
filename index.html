@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sergio Hub</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --card: #111118;
+      --border: #1e1e2e;
+      --accent: #e8ff47;
+      --accent2: #47ffd4;
+      --text: #f0f0f0;
+      --muted: #555570;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* ── BACKGROUND GRID ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(232,255,71,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(232,255,71,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── GLOW BLOBS ── */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob-1 {
+      width: 500px; height: 500px;
+      background: rgba(232,255,71,0.07);
+      top: -200px; left: -100px;
+      animation: float1 8s ease-in-out infinite alternate;
+    }
+    .blob-2 {
+      width: 400px; height: 400px;
+      background: rgba(71,255,212,0.06);
+      bottom: -150px; right: -100px;
+      animation: float2 10s ease-in-out infinite alternate;
+    }
+
+    @keyframes float1 { to { transform: translate(60px, 80px); } }
+    @keyframes float2 { to { transform: translate(-60px, -80px); } }
+
+    /* ── SCREENS ── */
+    #login-screen, #hub-screen {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      padding: 20px;
+    }
+
+    #hub-screen {
+      max-width: 860px;
+      display: none;
+    }
+
+    /* ── LOGIN CARD ── */
+    .login-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px 40px;
+      position: relative;
+      overflow: hidden;
+      animation: slideUp 0.6s cubic-bezier(.16,1,.3,1) both;
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(32px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .login-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 52px;
+      letter-spacing: 4px;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .login-sub {
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 40px;
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .field input {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      background: rgba(232,255,71,0.05);
+    }
+
+    .btn-login {
+      width: 100%;
+      margin-top: 8px;
+      padding: 15px;
+      background: var(--accent);
+      color: #0a0a0f;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      letter-spacing: 3px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(232,255,71,0.25);
+    }
+
+    .btn-login:active { transform: translateY(0); }
+
+    .error-msg {
+      margin-top: 14px;
+      padding: 12px 16px;
+      background: rgba(255,80,80,0.1);
+      border: 1px solid rgba(255,80,80,0.25);
+      border-radius: 8px;
+      color: #ff6b6b;
+      font-size: 13px;
+      text-align: center;
+      display: none;
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-8px); }
+      60%      { transform: translateX(8px); }
+    }
+
+    /* ── HUB ── */
+    .hub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 40px;
+      animation: slideUp 0.5s cubic-bezier(.16,1,.3,1) both;
+    }
+
+    .hub-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 48px;
+      letter-spacing: 4px;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .hub-title span {
+      color: var(--text);
+    }
+
+    .hub-greeting {
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .btn-logout {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-logout:hover { border-color: #ff6b6b; color: #ff6b6b; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+    }
+
+    .web-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      animation: slideUp 0.5s cubic-bezier(.16,1,.3,1) both;
+    }
+
+    .web-card:nth-child(1) { animation-delay: 0.05s; }
+    .web-card:nth-child(2) { animation-delay: 0.12s; }
+    .web-card:nth-child(3) { animation-delay: 0.19s; }
+
+    .web-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--card-accent, var(--accent)), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .web-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--card-accent, var(--accent));
+      box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+    }
+
+    .web-card:hover::before { opacity: 1; }
+
+    .web-card:nth-child(1) { --card-accent: var(--accent); }
+    .web-card:nth-child(2) { --card-accent: #ff9f47; }
+    .web-card:nth-child(3) { --card-accent: var(--accent2); }
+
+    .card-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+
+    .web-card:nth-child(1) .card-icon { background: rgba(232,255,71,0.1); }
+    .web-card:nth-child(2) .card-icon { background: rgba(255,159,71,0.1); }
+    .web-card:nth-child(3) .card-icon { background: rgba(71,255,212,0.1); }
+
+    .card-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 2px;
+    }
+
+    .card-url {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      word-break: break-all;
+    }
+
+    .card-arrow {
+      margin-top: auto;
+      font-size: 20px;
+      color: var(--muted);
+      transition: transform 0.2s, color 0.2s;
+    }
+
+    .web-card:hover .card-arrow {
+      transform: translateX(4px);
+      color: var(--card-accent, var(--accent));
+    }
+
+    /* ── DIVIDER ── */
+    .hub-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 40px 0 24px;
+      animation: slideUp 0.5s cubic-bezier(.16,1,.3,1) both;
+      animation-delay: 0.3s;
+    }
+
+    .hub-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      animation: slideUp 0.5s cubic-bezier(.16,1,.3,1) both;
+      animation-delay: 0.35s;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <!-- ══ LOGIN ══ -->
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="login-logo">SERGIO</div>
+      <div class="login-sub">Panel privado · Acceso restringido</div>
+
+      <div class="field">
+        <label>Usuario</label>
+        <input type="text" id="username" placeholder="Tu usuario" autocomplete="off"/>
+      </div>
+      <div class="field">
+        <label>Contraseña</label>
+        <input type="password" id="password" placeholder="••••••••" autocomplete="off"/>
+      </div>
+
+      <button class="btn-login" onclick="doLogin()">ENTRAR</button>
+      <div class="error-msg" id="error-msg">Usuario o contraseña incorrectos</div>
+    </div>
+  </div>
+
+  <!-- ══ HUB ══ -->
+  <div id="hub-screen">
+    <div class="hub-header">
+      <div>
+        <div class="hub-title"><span>MI </span>HUB</div>
+        <div class="hub-greeting">Bienvenido de vuelta, Sergio 👋</div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Cerrar sesión</button>
+    </div>
+
+    <div class="cards-grid">
+
+      <a class="web-card" href="https://storex.unaux.com/" target="_blank">
+        <div class="card-icon">🛒</div>
+        <div class="card-name">Storex</div>
+        <div class="card-url">storex.unaux.com</div>
+        <div class="card-arrow">→</div>
+      </a>
+
+      <a class="web-card" href="https://laliga2526.unaux.com/" target="_blank">
+        <div class="card-icon">⚽</div>
+        <div class="card-name">La Liga 2526 </div>
+        <div class="card-url">laliga2526.unaux.com</div>
+        <div class="card-arrow">→</div>
+      </a>
+
+      <a class="web-card" href="https://webvsergiors.liveblog365.com/" target="_blank">
+        <div class="card-icon">🌐</div>
+        <div class="card-name">Web vSergiors</div>
+        <div class="card-url">webvsergiors.liveblog365.com</div>
+        <div class="card-arrow">→</div>
+      </a>
+
+    </div>
+
+    <div class="hub-divider"></div>
+    <div class="hub-footer">SERGIO HUB · ACCESO PRIVADO</div>
+  </div>
+
+  <script>
+  
+    const _u = atob('U2VyZ2lv');          
+    const _p = atob('c2VyZ2lvMTIz');      
+
+    function doLogin() {
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value;
+      const err = document.getElementById('error-msg');
+
+      if (u === _u && p === _p) {
+        document.getElementById('login-screen').style.display = 'none';
+        const hub = document.getElementById('hub-screen');
+        hub.style.display = 'block';
+        err.style.display = 'none';
+      } else {
+        err.style.display = 'block';
+        err.style.animation = 'none';
+        void err.offsetWidth;
+        err.style.animation = '';
+      }
+    }
+
+    function doLogout() {
+      document.getElementById('hub-screen').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'flex';
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+    }
+
+    // Enter para hacer login
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && document.getElementById('login-screen').style.display !== 'none') {
+        doLogin();
+      }
+    });
+  </script>
+</body>
+</html>
